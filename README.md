@@ -115,7 +115,7 @@ Once the Flutter SDK is installed, download and install all Flutter project pack
 
 ```sh
 flutter pub get
-firebase emulators:start --import=../emulator-data --export-on-exit
+firebase emulators:start --import=./emulator-data --export-on-exit
 flutter run
 ```
 
