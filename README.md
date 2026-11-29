@@ -32,8 +32,10 @@ Describe where to download the dependencies here. Some will likely require a web
 Describe how the commands and process to launch the project on the main branch in such a way that anyone working on the project knows how to check the affects of any code they add.
 
 ```sh
-Example terminal command syntax
+firebase emulators:start --import=../emulator-data --export-on-exit
+flutter run
 ```
+
 
 It is very common in these sections to see code in peculiar boxes to help them stand out. Check the markdown section of the Project Specifications to see how to add more / customize these.
 
