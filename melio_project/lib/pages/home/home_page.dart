@@ -9,6 +9,7 @@ import "package:melio_project/pages/workout_log/workout_log_page.dart";
 import "package:melio_project/pages/workout_log/workout_log_widget.dart";
 import "package:melio_project/pages/map/map.dart";
 import "package:melio_project/pages/nutrition_log/nutrition_page.dart";
+import "package:melio_project/pages/nutrition_log/nutrition_log_widget.dart";
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -37,6 +38,9 @@ class HomePage extends StatelessWidget {
           ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
             children: [
+              const NutritionLogWidget(),
+              const SizedBox(height: 16),
+              
               TodaysWorkoutWidget(
                 onAddWorkout: () {
                   Navigator.push(

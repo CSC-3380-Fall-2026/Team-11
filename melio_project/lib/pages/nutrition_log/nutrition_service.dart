@@ -26,7 +26,6 @@ class NutritionService {
         .doc(dateString);
   }
 
-  // 1. Listen to today's (or any date's) nutrition in real time
   Stream<DailyNutrition> streamDailyNutrition([DateTime? date]) {
     final docRef = _nutritionDoc(date);
     final dateString = _dateKey(date ?? DateTime.now());
@@ -43,7 +42,7 @@ class NutritionService {
     });
   }
 
-  // 2. Add a meal (Breakfast, Lunch, Dinner, Snack)
+
   Future<void> addMeal(MealItem meal, [DateTime? date]) async {
     final docRef = _nutritionDoc(date);
     if (docRef == null) return;
@@ -65,7 +64,7 @@ class NutritionService {
     }
   }
 
-  // 3. Delete a meal by ID
+ 
   Future<void> deleteMeal(String mealId, [DateTime? date]) async {
     final docRef = _nutritionDoc(date);
     if (docRef == null) return;
@@ -86,7 +85,7 @@ class NutritionService {
     });
   }
 
-  // 4. Update water intake (e.g. +250ml for a glass, or -250ml to undo)
+  //Update water intake (e.g. +250ml for a glass, or -250ml to undo)
   Future<void> updateWater(int deltaMl, [DateTime? date]) async {
     final docRef = _nutritionDoc(date);
     if (docRef == null) return;
@@ -120,5 +119,52 @@ class NutritionService {
     if (waterGoalMl != null) updates['waterGoalMl'] = waterGoalMl;
 
     await docRef.set(updates, SetOptions(merge: true));
+  }
+
+//average daily nutrition across all logged days
+  Stream<Map<String, double>> streamAverageNutrition() {
+    if (_uid == null) {
+      return Stream.value({'calories': 0, 'protein': 0, 'carbs': 0, 'fat': 0});
+    }
+
+    return _db
+        .collection('users')
+        .doc(_uid)
+        .collection('daily_nutrition')
+        .snapshots()
+        .map((snapshot) {
+          if (snapshot.docs.isEmpty) {
+            return {'calories': 0, 'protein': 0, 'carbs': 0, 'fat': 0};
+          }
+
+          double totalCal = 0;
+          double totalP = 0;
+          double totalC = 0;
+          double totalF = 0;
+          int activeDays = 0;
+
+          for (var doc in snapshot.docs) {
+            final daily = DailyNutrition.fromMap(doc.id, doc.data());
+            // Only count days where the user actually logged food
+            if (daily.meals.isNotEmpty) {
+              totalCal += daily.totalCalories;
+              totalP += daily.totalProtein;
+              totalC += daily.totalCarbs;
+              totalF += daily.totalFat;
+              activeDays++;
+            }
+          }
+
+          if (activeDays == 0) {
+            return {'calories': 0, 'protein': 0, 'carbs': 0, 'fat': 0};
+          }
+
+          return {
+            'calories': totalCal / activeDays,
+            'protein': totalP / activeDays,
+            'carbs': totalC / activeDays,
+            'fat': totalF / activeDays,
+          };
+        });
   }
 }
