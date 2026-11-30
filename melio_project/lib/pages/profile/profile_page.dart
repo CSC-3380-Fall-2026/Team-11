@@ -6,6 +6,7 @@ import "package:melio_project/pages/chatbot/chatbot_theme.dart";
 import "package:melio_project/pages/profile/settings_page.dart";
 import "package:melio_project/pages/profile/edit_profile_page.dart";
 import "package:melio_project/pages/workout_log/workout_service.dart";
+import "package:melio_project/pages/nutrition_log/nutrition_service.dart";
 
 typedef T = ChatBotTheme;
 
@@ -27,6 +28,10 @@ class _ProfilePageState extends State<ProfilePage> {
     WorkoutService().getVerifiedStreak();
   }
 
+  void _signUserOut() async {
+    await FirebaseAuth.instance.signOut();
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentUser = FirebaseAuth.instance.currentUser;
@@ -37,26 +42,7 @@ class _ProfilePageState extends State<ProfilePage> {
         body: const Center(child: Text("No user is currently logged in.")),
       );
     }
-    //user sign out (button)
-    void signUserOut() {
-      FirebaseAuth.instance.signOut();
-
-    }
-    Widget build(BuildContext context) {
-      return Scaffold( 
-        appBar: AppBar(actions: [ 
-        IconButton(
-          onPressed: signUserOut, 
-          icon: Icon(Icons. logout)
-          )
-      ],
-      ),
-      );
-    }
-
-
-
-
+  
     //calculate member since year
     final creationDate = currentUser.metadata.creationTime ?? DateTime.now();
     const monthsUpper = [
@@ -331,6 +317,90 @@ class _ProfilePageState extends State<ProfilePage> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
+
+                //Avg Daily Intake
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Average Daily Intake',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      'All Time',
+                      style: TextStyle(fontSize: 12, color: _muted, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                StreamBuilder<Map<String, double>>(
+                  stream: NutritionService().streamAverageNutrition(),
+                  builder: (context, avgSnapshot) {
+                    final averages = avgSnapshot.data ?? {
+                      'calories': 0.0,
+                      'protein': 0.0,
+                      'carbs': 0.0,
+                      'fat': 0.0,
+                    };
+
+                    final avgCalories = averages['calories']!.round().toString();
+                    final avgProtein = averages['protein']!.round().toString();
+                    final avgCarbs = averages['carbs']!.round().toString();
+                    final avgFat = averages['fat']!.round().toString();
+
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: T.lavender.withValues(alpha: 0.6)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.02),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _NutritionStat(
+                            label: 'Avg Calories',
+                            value: avgCalories,
+                            unit: ' kcal',
+                            accentColor: Colors.orange.shade700,
+                          ),
+                          const VerticalDivider(width: 1),
+                          _NutritionStat(
+                            label: 'Avg Protein',
+                            value: avgProtein,
+                            unit: 'g',
+                            accentColor: const Color(0xFFE5885C), // Coral
+                          ),
+                          const VerticalDivider(width: 1),
+                          _NutritionStat(
+                            label: 'Avg Carbs',
+                            value: avgCarbs,
+                            unit: 'g',
+                            accentColor: const Color(0xFF67A4E8), // Sky Blue
+                          ),
+                          const VerticalDivider(width: 1),
+                          _NutritionStat(
+                            label: 'Avg Fat',
+                            value: avgFat,
+                            unit: 'g',
+                            accentColor: const Color(0xFFDCA12D), // Gold
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
+
               ],
             ),
           ),
@@ -367,6 +437,55 @@ class Stat extends StatelessWidget {
           Text(label, style: const TextStyle(fontSize: 11, color: _muted)),
         ],
       ),
+    );
+  }
+}
+
+class _NutritionStat extends StatelessWidget{
+  final String label;
+  final String value;
+  final String unit;
+  final Color accentColor;
+  
+  const _NutritionStat({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.accentColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        RichText(
+          text: TextSpan(
+            text: value,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: accentColor,
+            ),
+            children: [
+              TextSpan(
+                text: unit,
+                style: const TextStyle(
+                  fontSize: 11, 
+                  fontWeight: FontWeight.normal, 
+                  color: _muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: _muted),
+        ),
+      ],
     );
   }
 }
