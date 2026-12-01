@@ -13,8 +13,6 @@ class RecipeDetailPage extends StatefulWidget {
 
 class _RecipeDetailPageState extends State<RecipeDetailPage> {
   late Map<String, dynamic> _r;
-  bool _loading = false;
-  String _error = '';
 
   @override
   void initState() {
@@ -26,23 +24,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
     final v = _r[key];
     if (v is List) return v.map((e) => e.toString()).toList();
     return [];
-  }
-
-  void _loadDetails() async {
-    setState(() {
-      _loading = true;
-      _error = '';
-    });
-    try {
-      final details = await RecipeService().refreshRecipeDetails(
-        _r['id'],
-        _r['recipeUrl'],
-      );
-      setState(() => _r.addAll(details));
-    } catch (e) {
-      setState(() => _error = 'Could not load this reicpe.');
-    }
-    if (mounted) setState(() => _loading = false);
   }
 
   Widget _sectionTitle(String text, Color color) {
@@ -110,7 +91,20 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
                 ),
               ),
 
-            if (!hasDetails) ...[
+            if (hasUrl) ...[
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: () => openRecipeLink(_r['recipeUrl'].toString()),
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: const Text('Open recipe'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: coral,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+
+            if (!hasUrl && !hasDetails) ...[
               const SizedBox(height: 30),
               Container(
                 padding: const EdgeInsets.all(18),
@@ -118,47 +112,14 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
                   color: const Color(0xFFFDEBD9),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Column(
-                  children: [
-                    const Text(
-                      "We don't have the ingredients or steps for this recipe yet.",
-                      style: TextStyle(color: navy),
-                      textAlign: TextAlign.center,
-                    ),
-                    if (hasUrl) ...[
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: _loading ? null : _loadDetails,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: coral,
-                          foregroundColor: Colors.white,
-                        ),
-                        child: _loading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text('Try to load recipe'),
-                      ),
-                    ],
-                    if (_error.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          _error,
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                      ),
-                  ],
+                child: const Text(
+                  "This recipe has no link or details saved.",
+                  style: TextStyle(color: navy),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],
 
-            // ingredients
             if (ingredients.isNotEmpty) ...[
               _sectionTitle('Ingredients', coral),
               Container(
@@ -201,7 +162,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
               ),
             ],
 
-            // kitchen tools
             if (tools.isNotEmpty) ...[
               _sectionTitle("Tools you'll need", green),
               Wrap(
@@ -231,7 +191,6 @@ class _RecipeDetailPageState extends State<RecipeDetailPage> {
               ),
             ],
 
-            // recipe steps
             if (steps.isNotEmpty) ...[
               _sectionTitle('Instructions', coral),
               ...List.generate(steps.length, (i) {

@@ -41,7 +41,7 @@ class _RecipePageState extends State<RecipePage> {
       return;
     }
 
-    //checking if it actually is a link
+    // checking if it actually is a link
     final uri = Uri.tryParse(url);
     final looksValid =
         uri != null &&
@@ -68,66 +68,6 @@ class _RecipePageState extends State<RecipePage> {
       }
     }
     if (mounted) setState(() => _loading = false);
-  }
-
-  void _showManualDialog() {
-    final title = TextEditingController();
-    final image = TextEditingController();
-    final cat = TextEditingController();
-    final time = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Add manually'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: title,
-                decoration: const InputDecoration(labelText: 'Title'),
-              ),
-              TextField(
-                controller: image,
-                decoration: const InputDecoration(labelText: 'Image URL'),
-              ),
-              TextField(
-                controller: cat,
-                decoration: const InputDecoration(
-                  labelText: 'Category (Lunch, Dinner...)',
-                ),
-              ),
-              TextField(
-                controller: time,
-                decoration: const InputDecoration(
-                  labelText: 'Time (e.g. 25 MIN)',
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              if (title.text.trim().isEmpty) return;
-              await _service.addRecipeManually(
-                title: title.text.trim(),
-                imageUrl: image.text.trim(),
-                category: cat.text.trim(),
-                prepTime: time.text.trim(),
-              );
-              if (ctx.mounted) Navigator.pop(ctx);
-            },
-            child: const Text('Save', style: TextStyle(color: coral)),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -253,7 +193,7 @@ class _RecipePageState extends State<RecipePage> {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              "Paste the link and we'll organize the recipe for you.",
+                              "Paste the link and we'll save it for you.",
                               style: TextStyle(color: grey, fontSize: 14),
                             ),
                           ],
@@ -360,22 +300,7 @@ class _RecipePageState extends State<RecipePage> {
               ),
             ),
 
-            const SizedBox(height: 14),
-            Center(
-              child: TextButton.icon(
-                onPressed: _showManualDialog,
-                icon: const Icon(Icons.add, size: 16, color: grey),
-                label: const Text(
-                  'Add manually instead',
-                  style: TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
 
             const Text(
               'COOKED & LOVED',
@@ -397,7 +322,7 @@ class _RecipePageState extends State<RecipePage> {
             ),
             const SizedBox(height: 14),
 
-            //recipe list
+            // recipe list
             StreamBuilder<List<Map<String, dynamic>>>(
               stream: _service.streamRecipes(),
               builder: (context, snapshot) {
@@ -462,6 +387,44 @@ class _RecipePageState extends State<RecipePage> {
     );
   }
 
+  Future<void> _confirmDelete(Map<String, dynamic> r) async {
+    final title = (r['title'] ?? 'this recipe').toString();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete recipe?'),
+        content: Text('Are you sure you want to delete "$title"? This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await _service.deleteRecipe(r['id']);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Recipe deleted')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not delete: $e')),
+        );
+      }
+    }
+  }
+
   Widget _buildCard(Map<String, dynamic> r, int index) {
     final isPinned = r['pinned'] == true;
     final imageUrl = (r['imageUrl'] ?? '').toString();
@@ -473,10 +436,15 @@ class _RecipePageState extends State<RecipePage> {
 
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => RecipeDetailPage(recipe: r)),
-        );
+        final url = (r['recipeUrl'] ?? '').toString();
+        if (url.isNotEmpty) {
+          openRecipeLink(url);
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => RecipeDetailPage(recipe: r)),
+          );
+        }
       },
       child: Container(
         width: 240,
@@ -486,7 +454,9 @@ class _RecipePageState extends State<RecipePage> {
           color: cardColors[index % cardColors.length],
           borderRadius: BorderRadius.circular(26),
         ),
-        child: Column(
+        child: Stack(
+          children: [
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
@@ -548,14 +518,39 @@ class _RecipePageState extends State<RecipePage> {
                 ),
               ),
             const SizedBox(height: 6),
-            Text(
-              (r['title'] ?? 'Untitled').toString(),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: navy,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+            Padding(
+              padding: const EdgeInsets.only(right: 40),
+              child: Text(
+                (r['title'] ?? 'Untitled').toString(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: navy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: InkWell(
+                onTap: () => _confirmDelete(r),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: navy,
+                  ),
+                ),
               ),
             ),
           ],
