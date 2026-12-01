@@ -18,7 +18,8 @@ The Melio App is intended to be an all-in-one health and wellness app, based on 
 - Linux
 - Windows
 # Important Links
-Kanban Board: [link]\
+Kanban Board:[https://lsumail2-my.sharepoint.com/:o:/g/personal/araymo10_lsu_edu/cgqA-TVcezxaQqnz5uOdLSfeEgUBieOVzY8uWjfNEbNiBdbZTg ]
+
 Designs: [link]\
 Styles Guide(s): [link]
 
