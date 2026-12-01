@@ -20,7 +20,7 @@ The Melio App is intended to be an all-in-one health and wellness app, based on 
 # Important Links
 Kanban Board:[https://lsumail2-my.sharepoint.com/:o:/g/personal/araymo10_lsu_edu/cgqA-TVcezxaQqnz5uOdLSfeEgUBieOVzY8uWjfNEbNiBdbZTg ]
 
-Designs: [link]\
+Designs: https://www.figma.com/design/msn1BxobzUCkw9K4WbfgFE/Untitled?node-id=0-1&t=HLib4EH3e00lmZeE-1
 Styles Guide(s): [link]
 
 # How to Run Dev and Test Environment
