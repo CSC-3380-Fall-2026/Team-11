@@ -10,6 +10,7 @@ import "package:melio_project/pages/workout_log/workout_log_widget.dart";
 import "package:melio_project/pages/map/map.dart";
 import "package:melio_project/pages/nutrition_log/nutrition_page.dart";
 import "package:melio_project/pages/nutrition_log/nutrition_log_widget.dart";
+import "package:melio_project/pages/body_metrics/body_metrics_widget.dart";
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -73,6 +74,8 @@ class HomePage extends StatelessWidget {
                   );
                 },
               ),
+              const BodyProgressCard(),
+              const SizedBox(height: 16),
               //PLACE HOLDER FOR OTHER WIDGETS IN THE HOME PAGE
               //Add other widgets here as needed
             ],
