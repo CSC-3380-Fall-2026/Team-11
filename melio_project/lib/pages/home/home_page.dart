@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import "package:melio_project/pages/chatbot/chatbot_page.dart";
 import "package:melio_project/pages/add_data/add_data_page.dart";
+import "package:melio_project/pages/add_data/add_data_page.dart";
 import "package:melio_project/pages/calendar/calendar_page.dart";
 import "package:melio_project/pages/calendar/calendar_widget.dart";
 import "package:melio_project/pages/profile/profile_page.dart";
@@ -40,13 +41,13 @@ class HomePage extends StatelessWidget {
             children: [
               const NutritionLogWidget(),
               const SizedBox(height: 16),
-              
+
               TodaysWorkoutWidget(
                 onAddWorkout: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const AddDataPage(),
+                      builder: (context) => const AddEntryChoicePage(),
                     ),
                   );
                 },
@@ -143,7 +144,9 @@ class HomePage extends StatelessWidget {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AddDataPage()),
+                MaterialPageRoute(
+                  builder: (context) => const AddEntryChoicePage(),
+                ),
               );
             },
           ),

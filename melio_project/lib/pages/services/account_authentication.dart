@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:melio_project/models/save_input.dart';
 import 'user_model.dart';
 
 class AuthService {
@@ -70,6 +71,36 @@ class AuthService {
       print(e);
       rethrow; // rethrow the exception to be handled by the caller
     }
+  }
+
+  Future<void> saveOnboardingData(SaveInput input) async {
+    final user = _authService.currentUser;
+    if (user == null) {
+      throw StateError('You must be signed in to save onboarding details.');
+    }
+
+    const primaryGoals = [
+      'Weight Loss',
+      'Muscle Gain',
+      'Endurance',
+      'General Health',
+    ];
+    final goalIndex = input.primaryGoalIndex;
+    if (goalIndex == null || goalIndex < 0 || goalIndex >= primaryGoals.length) {
+      throw StateError('A primary goal must be selected.');
+    }
+
+    await _dataBase.collection('users').doc(user.uid).set({
+      'primaryGoal': primaryGoals[goalIndex],
+      'primaryGoalIndex': goalIndex,
+      'currentWeight': input.currentWeight,
+      'targetWeight': input.targetWeight,
+      'calorieGoal': input.calorieGoal,
+      'proteinTarget': input.proteinTarget,
+      'activityLevel': input.activityLevel,
+      'onboardingCompleted': true,
+      'onboardingCompletedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
