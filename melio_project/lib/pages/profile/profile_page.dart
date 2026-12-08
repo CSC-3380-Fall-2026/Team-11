@@ -1,3 +1,4 @@
+import "dart:convert";
 import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import "package:firebase_auth/firebase_auth.dart";
@@ -24,7 +25,6 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    //checks for missed workouts to update streak
     WorkoutService().getVerifiedStreak();
   }
 
@@ -42,50 +42,22 @@ class _ProfilePageState extends State<ProfilePage> {
         body: const Center(child: Text("No user is currently logged in.")),
       );
     }
-  
-    //calculate member since year
+
     final creationDate = currentUser.metadata.creationTime ?? DateTime.now();
     const monthsUpper = [
-      'JANUARY',
-      'FEBRUARY',
-      'MARCH',
-      'APRIL',
-      'MAY',
-      'JUNE',
-      'JULY',
-      'AUGUST',
-      'SEPTEMBER',
-      'OCTOBER',
-      'NOVEMBER',
-      'DECEMBER',
+      'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+      'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
     ];
-
-    final memberSince =
-        '${monthsUpper[creationDate.month - 1]} ${creationDate.year}';
+    final memberSince = '${monthsUpper[creationDate.month - 1]} ${creationDate.year}';
 
     const monthsTitle = [
-      'JANUARY',
-      'FEBRUARY',
-      'MARCH',
-      'APRIL',
-      'MAY',
-      'JUNE',
-      'JULY',
-      'AUGUST',
-      'SEPTEMBER',
-      'OCTOBER',
-      'NOVEMBER',
-      'DECEMBER',
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
     ];
-
     final currentMonthName = monthsTitle[DateTime.now().month - 1];
 
-    //streambuilder keeps profile updated in realtime
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(currentUser.uid)
-          .snapshots(),
+      stream: FirebaseFirestore.instance.collection('users').doc(currentUser.uid).snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -95,22 +67,22 @@ class _ProfilePageState extends State<ProfilePage> {
 
         final data = snapshot.data?.data() ?? {};
 
-        //profile info
-        final String name =
-            data['fullName'] ?? currentUser.displayName ?? "No Name";
+        // Profile Info
+        final String name = data['fullName'] ?? currentUser.displayName ?? "No Name";
         final String rawUsername = data['username'] ?? "username";
-        final String username = rawUsername.startsWith('@')
-            ? rawUsername
-            : '@$rawUsername';
-        final String? photoUrl = data['photoUrl'] ?? currentUser.photoURL;
-        final String bio =
-            data['bio'] ?? "No bio yet. Tap 'Edit Profile' to add one!";
+        final String username = rawUsername.startsWith('@') ? rawUsername : '@$rawUsername';
+        final String? photoBase64 = data['photoBase64'];
+        final String bio = data['bio'] ?? "No bio yet. Tap 'Edit Profile' to add one!";
 
-        //real stats
+        // Stats
         final String totalWorkouts = (data['totalWorkouts'] ?? 0).toString();
         final String longestStreak = (data['longestStreak'] ?? 0).toString();
         final String avgWorkoutTime = (data['avgWorkoutTime'] ?? 0).toString();
         final int currentStreak = (data['currentStreak'] as num?)?.toInt() ?? 0;
+
+        // Start & Goal Weights
+        final double startWeight = (data['startWeight'] as num?)?.toDouble() ?? 190.0;
+        final double goalWeight = (data['goalWeight'] as num?)?.toDouble() ?? 165.0;
 
         return Theme(
           data: ThemeData(
@@ -125,6 +97,11 @@ class _ProfilePageState extends State<ProfilePage> {
               title: "Profile",
               actions: [
                 IconButton(
+                  icon: const Icon(Icons.logout, color: Colors.redAccent),
+                  tooltip: 'Log Out',
+                  onPressed: _signUserOut,
+                ),
+                IconButton(
                   icon: const Icon(Icons.settings_outlined),
                   onPressed: () {
                     Navigator.push(
@@ -138,7 +115,7 @@ class _ProfilePageState extends State<ProfilePage> {
             body: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                // Avatar + edit button
+                // Avatar + Edit Profile Button
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -147,15 +124,11 @@ class _ProfilePageState extends State<ProfilePage> {
                         CircleAvatar(
                           radius: 42,
                           backgroundColor: T.mint,
-                          backgroundImage: photoUrl != null
-                              ? NetworkImage(photoUrl)
+                          backgroundImage: (photoBase64 != null && photoBase64.isNotEmpty)
+                              ? MemoryImage(base64Decode(photoBase64))
                               : null,
-                          child: photoUrl == null
-                              ? const Icon(
-                                  Icons.person,
-                                  size: 42,
-                                  color: Colors.white,
-                                )
+                          child: (photoBase64 == null || photoBase64.isEmpty)
+                              ? const Icon(Icons.person, size: 42, color: Colors.white)
                               : null,
                         ),
                         Positioned(
@@ -197,44 +170,36 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 const SizedBox(height: 20),
 
-                // Name block
+                // Name & Username
                 Text(
                   name,
-                  style: const TextStyle(
-                    fontSize: 38,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1,
-                  ),
+                  style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: -1),
                 ),
                 Text(username, style: const TextStyle(color: _muted)),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Icon(Icons.north_east, size: 12),
-                    SizedBox(width: 6),
+                    const Icon(Icons.north_east, size: 12),
+                    const SizedBox(width: 6),
                     Text(
                       'MEMBER SINCE $memberSince',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.2,
-                      ),
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.2),
                     ),
                   ],
                 ),
 
-                // Dynamic Bio
+                // Bio
                 const SizedBox(height: 20),
-                Text(bio, style: TextStyle(fontSize: 14, color: _muted)),
+                Text(bio, style: const TextStyle(fontSize: 14, color: _muted)),
 
                 const Divider(height: 48),
 
-                // Stats
+                // Stats Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('My Stats', style: TextStyle(fontSize: 20)),
-                    Text('$currentMonthName ↗', style: TextStyle(fontSize: 12)),
+                    const Text('My Stats', style: TextStyle(fontSize: 20)),
+                    Text('$currentMonthName ↗', style: const TextStyle(fontSize: 12)),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -242,24 +207,16 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Row(
                     children: [
                       Expanded(child: Stat(totalWorkouts, '', 'Workouts')),
-                      VerticalDivider(),
-                      Expanded(
-                        child: Stat(longestStreak, ' weeks', 'Longest Streak'),
-                      ),
-                      VerticalDivider(),
-                      Expanded(
-                        child: Stat(
-                          avgWorkoutTime,
-                          ' hours',
-                          'Avg Workout Time',
-                        ),
-                      ),
+                      const VerticalDivider(),
+                      Expanded(child: Stat(longestStreak, ' weeks', 'Longest Streak')),
+                      const VerticalDivider(),
+                      Expanded(child: Stat(avgWorkoutTime, ' hours', 'Avg Workout Time')),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
 
-                // Streak card
+                // Streak Card
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -276,65 +233,47 @@ class _ProfilePageState extends State<ProfilePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
+                              currentStreak > 0 ? '$currentStreak Day Streak!' : 'Current Streak',
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
                               currentStreak > 0
                                   ? 'Showing up looks good on you.'
                                   : 'Missed a workout! Complete your next session to start a streak.',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: _muted,
-                              ),
+                              style: const TextStyle(fontSize: 11, color: _muted),
                             ),
                           ],
                         ),
                       ),
-
                       if (currentStreak > 0)
-                        for (var i = 0; i < 3; i++)
+                        for (var i = 0; i < (currentStreak > 5 ? 5 : currentStreak); i++)
                           const Padding(
-                            padding: EdgeInsets.only(left: 5),
+                            padding: EdgeInsets.only(left: 4),
                             child: CircleAvatar(
                               radius: 12,
                               backgroundColor: T.lavender,
-                              child: Icon(
-                                Icons.check,
-                                size: 13,
-                                color: T.textLight,
-                              ),
+                              child: Icon(Icons.check, size: 13, color: T.textLight),
                             ),
                           )
                       else
                         const Padding(
                           padding: EdgeInsets.only(left: 4),
-                          child: Text(
-                            "0 days",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: _muted,
-                            ),
-                          ),
+                          child: Text("0 days", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _muted)),
                         ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 24),
 
-                //Avg Daily Intake
+                // Average Daily Intake Section
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Average Daily Intake',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      'All Time',
-                      style: TextStyle(fontSize: 12, color: _muted, fontWeight: FontWeight.w600),
-                    ),
+                    Text('Average Daily Intake', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    Text('All Time', style: TextStyle(fontSize: 12, color: _muted, fontWeight: FontWeight.w600)),
                   ],
                 ),
                 const SizedBox(height: 12),
-
                 StreamBuilder<Map<String, double>>(
                   stream: NutritionService().streamAverageNutrition(),
                   builder: (context, avgSnapshot) {
@@ -367,33 +306,13 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _NutritionStat(
-                            label: 'Avg Calories',
-                            value: avgCalories,
-                            unit: ' kcal',
-                            accentColor: Colors.orange.shade700,
-                          ),
+                          _NutritionStat(label: 'Avg Calories', value: avgCalories, unit: ' kcal', accentColor: Colors.orange.shade700),
                           const VerticalDivider(width: 1),
-                          _NutritionStat(
-                            label: 'Avg Protein',
-                            value: avgProtein,
-                            unit: 'g',
-                            accentColor: const Color(0xFFE5885C), // Coral
-                          ),
+                          _NutritionStat(label: 'Avg Protein', value: avgProtein, unit: 'g', accentColor: const Color(0xFFE5885C)),
                           const VerticalDivider(width: 1),
-                          _NutritionStat(
-                            label: 'Avg Carbs',
-                            value: avgCarbs,
-                            unit: 'g',
-                            accentColor: const Color(0xFF67A4E8), // Sky Blue
-                          ),
+                          _NutritionStat(label: 'Avg Carbs', value: avgCarbs, unit: 'g', accentColor: const Color(0xFF67A4E8)),
                           const VerticalDivider(width: 1),
-                          _NutritionStat(
-                            label: 'Avg Fat',
-                            value: avgFat,
-                            unit: 'g',
-                            accentColor: const Color(0xFFDCA12D), // Gold
-                          ),
+                          _NutritionStat(label: 'Avg Fat', value: avgFat, unit: 'g', accentColor: const Color(0xFFDCA12D)),
                         ],
                       ),
                     );
@@ -401,6 +320,48 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
                 const SizedBox(height: 24),
 
+                // ==========================================
+                // WEIGHT TARGETS CARD (ONLY START & GOAL)
+                // ==========================================
+                const Text(
+                  'Weight Targets',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: T.lavender.withValues(alpha: 0.6)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _WeightStatItem(
+                        label: 'Start Weight',
+                        value: '${startWeight.toStringAsFixed(1)}',
+                        unit: ' lbs',
+                        valueColor: _dark,
+                      ),
+                      const VerticalDivider(width: 1),
+                      _WeightStatItem(
+                        label: 'Goal Weight',
+                        value: '${goalWeight.toStringAsFixed(1)}',
+                        unit: ' lbs',
+                        valueColor: const Color(0xFF23835B), // Green
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -411,8 +372,8 @@ class _ProfilePageState extends State<ProfilePage> {
 }
 
 class Stat extends StatelessWidget {
-  const Stat(this.value, this.unit, this.label, {super.key});
   final String value, unit, label;
+  const Stat(this.value, this.unit, this.label, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -426,10 +387,7 @@ class Stat extends StatelessWidget {
               text: value,
               style: const TextStyle(fontSize: 32, letterSpacing: -1),
               children: [
-                TextSpan(
-                  text: unit,
-                  style: const TextStyle(fontSize: 12, letterSpacing: 0),
-                ),
+                TextSpan(text: unit, style: const TextStyle(fontSize: 12, letterSpacing: 0)),
               ],
             ),
           ),
@@ -441,12 +399,10 @@ class Stat extends StatelessWidget {
   }
 }
 
-class _NutritionStat extends StatelessWidget{
-  final String label;
-  final String value;
-  final String unit;
+class _NutritionStat extends StatelessWidget {
+  final String label, value, unit;
   final Color accentColor;
-  
+
   const _NutritionStat({
     required this.label,
     required this.value,
@@ -461,30 +417,45 @@ class _NutritionStat extends StatelessWidget{
         RichText(
           text: TextSpan(
             text: value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: accentColor,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: accentColor),
             children: [
-              TextSpan(
-                text: unit,
-                style: const TextStyle(
-                  fontSize: 11, 
-                  fontWeight: FontWeight.normal, 
-                  color: _muted),
-              ),
+              TextSpan(text: unit, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.normal, color: _muted)),
             ],
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: _muted),
+        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _muted)),
+      ],
+    );
+  }
+}
+
+class _WeightStatItem extends StatelessWidget {
+  final String label, value, unit;
+  final Color valueColor;
+
+  const _WeightStatItem({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.valueColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        RichText(
+          text: TextSpan(
+            text: value,
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: valueColor),
+            children: [
+              TextSpan(text: unit, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.normal, color: _muted)),
+            ],
+          ),
         ),
+        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _muted)),
       ],
     );
   }
