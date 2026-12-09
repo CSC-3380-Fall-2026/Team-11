@@ -2,9 +2,16 @@ import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import "package:melio_project/pages/chatbot/chatbot_page.dart";
 import "package:melio_project/pages/add_data/add_data_page.dart";
+import "package:melio_project/pages/add_data/add_data_page.dart";
 import "package:melio_project/pages/calendar/calendar_page.dart";
+import "package:melio_project/pages/calendar/calendar_widget.dart";
 import "package:melio_project/pages/profile/profile_page.dart";
 import "package:melio_project/pages/workout_log/workout_log_page.dart";
+import "package:melio_project/pages/workout_log/workout_log_widget.dart";
+import "package:melio_project/pages/map/map.dart";
+import "package:melio_project/pages/nutrition_log/nutrition_page.dart";
+import "package:melio_project/pages/nutrition_log/nutrition_log_widget.dart";
+import "package:melio_project/pages/body_metrics/body_metrics_widget.dart";
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -30,9 +37,49 @@ class HomePage extends StatelessWidget {
       //wrapping body in a stack to float widgets over content
       body: Stack(
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 50.0, vertical: 150.0),
-            child: Center(child: Text("Home Content")),
+          ListView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+            children: [
+              const NutritionLogWidget(),
+              const SizedBox(height: 16),
+
+              TodaysWorkoutWidget(
+                onAddWorkout: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AddEntryChoicePage(),
+                    ),
+                  );
+                },
+                onSeeAll: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const WorkoutLogPage(),
+                    ),
+                  );
+                },
+                onStartWorkout: (workoutDoc) {
+                  // Handle starting a workout
+                },
+              ),
+              const SizedBox(height: 16),
+              CalendarWidget(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CalendarPage(),
+                    ),
+                  );
+                },
+              ),
+              const BodyProgressCard(),
+              const SizedBox(height: 16),
+              //PLACE HOLDER FOR OTHER WIDGETS IN THE HOME PAGE
+              //Add other widgets here as needed
+            ],
           ),
           Positioned(
             bottom: 20,
@@ -100,7 +147,9 @@ class HomePage extends StatelessWidget {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AddDataPage()),
+                MaterialPageRoute(
+                  builder: (context) => const AddEntryChoicePage(),
+                ),
               );
             },
           ),
@@ -126,16 +175,18 @@ class HomePage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               IconButton(
-                icon: const Icon(Icons.calendar_today_outlined),
+                icon: const Icon(Icons.flatware_rounded),
+                tooltip: 'Nutrition & Meals',
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const CalendarPage(),
+                      builder: (context) => const NutritionPage(),
                     ),
                   );
                 },
               ),
+
               IconButton(
                 icon: const Icon(Icons.fitness_center_rounded),
                 onPressed: () {
@@ -148,8 +199,20 @@ class HomePage extends StatelessWidget {
                 },
               ),
 
-              const SizedBox(width: 140), // space for the plus button
-              IconButton(icon: const Icon(Icons.more_horiz), onPressed: () {}),
+              const SizedBox(width: 140),
+              // space for the plus button
+              IconButton(
+                icon: const Icon(Icons.map_rounded),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const MapSearchScreen(),
+                    ),
+                  );
+                },
+              ),
+
               IconButton(
                 icon: const Icon(Icons.account_circle),
                 onPressed: () {
