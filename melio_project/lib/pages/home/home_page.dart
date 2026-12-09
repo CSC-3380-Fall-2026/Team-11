@@ -2,7 +2,6 @@ import "package:flutter/material.dart";
 import "package:google_fonts/google_fonts.dart";
 import "package:melio_project/pages/chatbot/chatbot_page.dart";
 import "package:melio_project/pages/add_data/add_data_page.dart";
-import "package:melio_project/pages/add_data/add_data_page.dart";
 import "package:melio_project/pages/calendar/calendar_page.dart";
 import "package:melio_project/pages/calendar/calendar_widget.dart";
 import "package:melio_project/pages/profile/profile_page.dart";
