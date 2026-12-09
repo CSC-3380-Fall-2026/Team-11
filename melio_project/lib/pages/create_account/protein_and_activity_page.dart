@@ -75,7 +75,7 @@ class _ProteinAndActivityPageState extends State<ProteinAndActivityPage> {
       return;
     }
 
-    final finalData = widget.saveInput.copyWith(
+    widget.saveInput.copyWith(
       proteinTarget: _selectedProtein,
       activityLevel: _selectedActivityLevel,
     );
