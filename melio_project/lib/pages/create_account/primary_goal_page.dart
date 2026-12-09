@@ -70,7 +70,7 @@ class _PrimaryGoalPageState extends State<PrimaryGoalPage> {
   }
 
   void _onBack() {
-    final updatedData = widget.saveInput.copyWith(
+    widget.saveInput.copyWith(
       primaryGoalIndex: selectedIndex,
     );
 
