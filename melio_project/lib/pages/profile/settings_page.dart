@@ -19,8 +19,17 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _darkMode = false;
 
   Future<void> _logout() async {
-    await FirebaseAuth.instance.signOut();
-    // TODO: navigate back to your login page
+    try {
+      await FirebaseAuth.instance.signOut();
+      if (!mounted) return;
+
+      Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not log out. Please try again.')),
+      );
+    }
   }
 
   @override

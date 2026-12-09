@@ -7,8 +7,6 @@ import "package:google_fonts/google_fonts.dart";
 import "package:firebase_auth/firebase_auth.dart";
 import '../services/account_authentication.dart';
 import '../home/home_page.dart';
-import '../create_account/primary_goal_page.dart';
-import 'package:melio_project/models/save_input.dart';
 import 'package:melio_project/unit_test/validators.dart';
 
 class CreateAccountPage extends StatefulWidget {
@@ -242,19 +240,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                           );
                         },
                         child: const Text("Go to Home"),
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  PrimaryGoalPage(saveInput: SaveInput()),
-                            ),
-                          );
-                        },
-                        child: const Text("To next step"),
                       ),
                     ],
                   ),
