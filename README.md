@@ -19,7 +19,9 @@ The Melio App is intended to be an all-in-one health and wellness app, based on 
 - Windows
 # Important Links
 Kanban Board:[https://lsumail2-my.sharepoint.com/:o:/g/personal/araymo10_lsu_edu/cgqA-TVcezxaQqnz5uOdLSfeEgUBieOVzY8uWjfNEbNiBdbZTg ]
+
 Designs: [https://www.figma.com/design/msn1BxobzUCkw9K4WbfgFE/Untitled?node-id=0-1&t=HLib4EH3e00lmZeE-1]
+
 Styles Guide(s): [https://github.com/flutter/flutter/wiki/Style-guide-for-Flutter-repo/8cd0255c97f28f2dd7e892ede0d39ca848e98a99] [https://dart.dev/effective-dart]
 
 # How to Run Dev and Test Environment
