@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'recipe_url_manual.dart';
-import 'recipe_detail_page.dart';
 
 const cream = Color(0xFFFFFBF5);
 const navy = Color(0xFF2D3047);
@@ -228,8 +227,9 @@ class _RecipePageState extends State<RecipePage> {
                             controller: _urlController,
                             keyboardType: TextInputType.url,
                             onChanged: (_) {
-                              if (_urlError.isNotEmpty)
+                              if (_urlError.isNotEmpty) {
                                 setState(() => _urlError = '');
+                              }
                             },
                             decoration: const InputDecoration(
                               hintText: 'https://recipe-website.com',
@@ -427,24 +427,12 @@ class _RecipePageState extends State<RecipePage> {
 
   Widget _buildCard(Map<String, dynamic> r, int index) {
     final isPinned = r['pinned'] == true;
-    final imageUrl = (r['imageUrl'] ?? '').toString();
     final category = (r['category'] ?? '').toString();
-    final time = (r['prepTime'] ?? '').toString().toUpperCase();
-
-    final tagParts = [category, time].where((s) => s.isNotEmpty).toList();
-    final tagLine = tagParts.join('  •  ');
 
     return GestureDetector(
       onTap: () {
         final url = (r['recipeUrl'] ?? '').toString();
-        if (url.isNotEmpty) {
-          openRecipeLink(url);
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => RecipeDetailPage(recipe: r)),
-          );
-        }
+        if (url.isNotEmpty) openRecipeLink(url);
       },
       child: Container(
         width: 240,
@@ -466,22 +454,10 @@ class _RecipePageState extends State<RecipePage> {
                   child: SizedBox(
                     height: 140,
                     width: double.infinity,
-                    child: imageUrl.isEmpty
-                        ? Container(
-                            color: Colors.white54,
-                            child: const Icon(Icons.restaurant, color: grey),
-                          )
-                        : Image.network(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (c, e, s) => Container(
-                              color: Colors.white54,
-                              child: const Icon(
-                                Icons.broken_image,
-                                color: grey,
-                              ),
-                            ),
-                          ),
+                    child: Container(
+                      color: Colors.white54,
+                      child: const Icon(Icons.restaurant, color: grey),
+                    ),
                   ),
                 ),
                 Positioned(
@@ -507,9 +483,9 @@ class _RecipePageState extends State<RecipePage> {
               ],
             ),
             const SizedBox(height: 12),
-            if (tagLine.isNotEmpty)
+            if (category.isNotEmpty)
               Text(
-                tagLine,
+                category,
                 style: const TextStyle(
                   color: grey,
                   fontSize: 11,

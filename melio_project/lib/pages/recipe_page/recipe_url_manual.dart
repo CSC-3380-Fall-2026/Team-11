@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:html/parser.dart' as html_parser;
@@ -25,8 +24,6 @@ class RecipeService {
     final Uri uri = Uri.parse(urlString);
 
     String title = _titleFromUrl(uri);
-    String imageUrl = '';
-    String prepTime = '';
 
     try {
       final response = await http
@@ -42,24 +39,13 @@ class RecipeService {
         final pageTitle = document.querySelector('title')?.text;
         final found = (ogTitle ?? pageTitle ?? '').trim();
         if (found.isNotEmpty) title = found;
-
-        imageUrl =
-            document
-                .querySelector('meta[property="og:image"]')
-                ?.attributes['content'] ??
-            '';
-
-        prepTime = _findTime(document);
       }
-    } catch (_) {
-    }
+    } catch (_) {}
 
     final recipeData = {
       'title': title,
-      'imageUrl': imageUrl,
       'recipeUrl': urlString,
       'category': 'Recipe',
-      'prepTime': prepTime,
       'pinned': false,
       'createdAt': FieldValue.serverTimestamp(),
     };
@@ -88,48 +74,6 @@ class RecipeService {
       if (words.isNotEmpty) return words.join(' ');
     }
     return host;
-  }
-
-  String _findTime(dynamic document) {
-    final scripts = document.querySelectorAll(
-      'script[type="application/ld+json"]',
-    );
-    for (final s in scripts) {
-      try {
-        final decoded = jsonDecode(s.text);
-        final result = _searchTime(decoded);
-        if (result.isNotEmpty) return result;
-      } catch (e) {}
-    }
-    return '';
-  }
-
-  String _searchTime(dynamic node) {
-    if (node is List) {
-      for (final n in node) {
-        final r = _searchTime(n);
-        if (r.isNotEmpty) return r;
-      }
-    } else if (node is Map) {
-      final t = node['totalTime'] ?? node['cookTime'] ?? node['prepTime'];
-      if (t is String && t.isNotEmpty) {
-        final f = _formatIso(t);
-        if (f.isNotEmpty) return f;
-      }
-      if (node['@graph'] != null) return _searchTime(node['@graph']);
-    }
-    return '';
-  }
-
-  String _formatIso(String iso) {
-    final m = RegExp(r'PT(?:(\d+)H)?(?:(\d+)M)?').firstMatch(iso);
-    if (m == null) return '';
-    final h = int.tryParse(m.group(1) ?? '') ?? 0;
-    final min = int.tryParse(m.group(2) ?? '') ?? 0;
-    if (h == 0 && min == 0) return '';
-    if (h == 0) return '$min MIN';
-    if (min == 0) return '$h HR';
-    return '$h HR $min MIN';
   }
 
   Future searchRecipes(String query) async {
