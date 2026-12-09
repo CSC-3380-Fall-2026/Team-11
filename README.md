@@ -5,13 +5,14 @@ Communications Lead: Katlin Ramirez ([katlin-ramirez])\
 Git Master: Johnae Avery ([HinaryCode])\
 Design Lead: Lydia Woldemichael ([lydiarw-1])\
 Quality Assurance Tester: Lillian Holliday ([Hlily70])\
-Quality Assurance Tester: Kay Miranda ([Xkai90])\
+Quality Assurance Tester: Kay Miranda ([Xkai90])
 
 # About Our Software
 
 The Melio App is intended to be an all-in-one health and wellness app, based on fitness and nutrition. Users can log exercises, create routines, track their meals, and more with only a few taps. We've included an AI advisor that can help the user design their own workout routines and dietary plans based on their own goals. 
 
 ## Platforms Tested on
+- Web (Google Chrome)
 - MacOS
 - Android
 - iOS
@@ -42,7 +43,7 @@ The core packages used in this project are defined in `melio_project/pubspec.yam
 * `cloud_firestore`: `^6.10.0`
 * `google_sign_in`: `^6.2.2`
 
-#### AI & Enviroment
+#### AI & Environment
 * `google_generative_ai`: `^0.4.7` 
 * `flutter_dotenv`: `^6.0.1` - (`assets/secrets.env`)
 
@@ -52,6 +53,7 @@ The core packages used in this project are defined in `melio_project/pubspec.yam
 * `geolocator`: `^14.0.2` 
 
 #### UI, Styling & Fonts
+* `image_picker`: `^1.1.2` (Device gallery/camera photo picker)
 * `google_fonts`: `^8.1.0` 
 * `flutter_svg`: `^2.3.0` 
 * `cupertino_icons`: `^1.0.8` 
@@ -111,12 +113,28 @@ Once the Flutter SDK is installed, download and install all Flutter project pack
 1. Open your terminal and navigate to the project directory:
    ```bash
    cd melio_project
+   
+#### 3. Run the Development Environment
 
-## Commands
+You will need **two separate terminal windows or tabs** running at the same time: one for the local database emulator and one for the Flutter app.
 
-```sh
+---
+
+**Terminal 1 (Firebase Emulators):**
+Start the local Firebase Auth and Firestore emulators. Keep this terminal running in the background:
+```bash
+cd melio_project
 flutter pub get
 firebase emulators:start --import=./emulator-data --export-on-exit
-flutter run
 ```
+
+---
+
+**Terminal 2 (Flutter Client):**
+Open a second terminal window or tab, navigate to `melio_project`, and launch the web app in Google Chrome:
+```bash
+cd melio_project
+flutter run -d chrome
+```
+
 
