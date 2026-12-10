@@ -107,6 +107,7 @@ Before running the application, make sure the following tools are installed on y
      ```bash
      firebase login
      ```
+   * Enter Y to any prompts that may pop up  
 
 #### 2. Project Dependencies
 Once the Flutter SDK is installed, download and install all Flutter project packages:
