@@ -143,6 +143,7 @@ flutter run -d chrome
 **To log into app:**
 
 Username: melioprojectlsu@gmail.com
+
 Password: password2026
 
 
